@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-11-11T22:05:41.474Z",
+ "updated": "2026-11-18T23:10:26.828Z",
  "config": {
   "shifts": [
    {
@@ -794,6 +794,129 @@
      "tasks": [
       "lineafria",
       "repisas"
+     ],
+     "note": ""
+    }
+   },
+   "notes": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "2026-11-19": {
+   "days": {
+    "alexis": [
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "I",
+      "a": "cold"
+     }
+    ],
+    "gisselle": [
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "dish"
+     },
+     {
+      "s": "I"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "I",
+      "a": "dish"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "D"
+     }
+    ],
+    "marcos": [
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "I"
+     },
+     {
+      "s": "I",
+      "a": "cold"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     }
+    ]
+   },
+   "clean": {
+    "marcos": {
+     "tasks": [
+      "lineafria",
+      "refri"
+     ],
+     "note": ""
+    },
+    "gisselle": {
+     "tasks": [
+      "freidora",
+      "loza"
+     ],
+     "note": ""
+    },
+    "alexis": {
+     "tasks": [
+      "campana",
+      "filtros"
      ],
      "note": ""
     }
