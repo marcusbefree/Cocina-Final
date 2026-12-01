@@ -25,5 +25,6 @@ Si alguien más publicó mientras editabas, la página no sobrescribe sus cambio
 | `horario.json` | Datos publicados: equipo, turnos y semanas |
 | `calendario/*.ics` | Calendarios de suscripción, generados al publicar |
 | `manifest.webmanifest`, `icon.svg` | Para instalarla en la pantalla de inicio |
+| `fonts/` | Hanken Grotesk y Red Hat Mono (locales, licencia OFL), las mismas de Revisión de Etiquetado DO |
 
 El PIN solo evita ediciones accidentales. Lo que realmente protege el horario es el token de GitHub.
