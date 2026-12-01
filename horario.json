@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-01T06:08:08.358Z",
+ "updated": "2026-12-01T06:09:37.946Z",
  "config": {
   "shifts": [
    {
@@ -106,7 +106,7 @@
    "id": "marcos",
    "name": "Marcos",
    "color": "#f2a33a",
-   "avatar": "avatars/marcos.jpg?v=1796105289231"
+   "avatar": "avatars/marcos.jpg?v=1796105378733"
   },
   {
    "id": "cubre",
