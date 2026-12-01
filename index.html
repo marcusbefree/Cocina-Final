@@ -1631,6 +1631,13 @@ const ACT = {
   'pick-photo'(el) { AVT = { pid: el.dataset.p, mode: el.dataset.m }; $('#avatarFile').click(); },
   'del-photo-self'() { LS.del('cvr-avatar-' + S.person); render(); drawSheet(); toast('Foto quitada de este teléfono'); },
   'del-photo'() { mutate(() => { const st = staffById(AVT.pid); delete st.avatar; delete st.avatarData; }); drawSheet(); toast('Foto quitada · publica para que aplique'); },
+  'promote-photo'() {
+    const loc = LS.get('cvr-avatar-' + S.person);
+    if (!S.admin || !loc || !AV_DATA.test(loc.d) || !staffById(S.person)) return;
+    LS.del('cvr-avatar-' + S.person);
+    mutate(() => { staffById(S.person).avatarData = loc.d; });
+    drawSheet(); toast(I('check') + ' Foto lista · toca Publicar para que el equipo la vea', 3500);
+  },
   'staff-back'() { S.confirmDel = null; openSheet(sheetStaff); },
   async 'send-photo'() {
     const st = staffById(S.person), loc = LS.get('cvr-avatar-' + S.person);
@@ -1674,13 +1681,17 @@ const photoItem = (act, ic, t, sub, cls = '', extra = '') => `<button class="mi 
 function sheetMyPhoto() {
   const st = staffById(S.person); if (!st) return '';
   const loc = LS.get('cvr-avatar-' + st.id), pubV = st.avatar ? +st.avatar.split('v=')[1] : 0;
-  const pending = loc && loc.t > pubV;
+  const pending = loc && loc.t > pubV && !st.avatarData;
+  const note = st.avatarData ? 'Lista para publicar: toca Publicar abajo para que todo el equipo la vea.'
+    : pending && S.admin ? 'Esta foto solo está en este teléfono. Toca «Preparar para publicar» y luego Publicar.'
+    : pending ? 'Por ahora solo se ve en este teléfono. Mándasela al encargado para que todo el equipo la vea.' : '';
   return `<h3>Tu foto</h3><div class="sub">Se ve en tu horario y en el del equipo.</div>
     <div class="photo-prev">${av(st, 'avatar xl')}</div>
-    ${pending ? '<div class="banner">' + I('info') + '<span>Por ahora solo se ve en este teléfono. Mándasela al encargado para que todo el equipo la vea.</span></div>' : ''}
+    ${note ? '<div class="banner">' + I('info') + `<span>${note}</span></div>` : ''}
     <div class="menu-list">
-      ${photoItem('pick-photo', 'camera', pending || st.avatar ? 'Elegir otra foto' : 'Elegir o tomar foto', 'De tu galería o con la cámara', '', `data-p="${esc(st.id)}" data-m="self"`)}
-      ${pending ? photoItem('send-photo', 'message', 'Enviar al encargado', 'Por WhatsApp u otra app, para que la publique') : ''}
+      ${pending && S.admin ? photoItem('promote-photo', 'cloud', 'Preparar para publicar', 'Pasa esta foto a tus cambios sin publicar') : ''}
+      ${photoItem('pick-photo', 'camera', pending || st.avatar || st.avatarData ? 'Elegir otra foto' : 'Elegir o tomar foto', 'De tu galería o con la cámara', '', `data-p="${esc(st.id)}" data-m="self"`)}
+      ${pending && !S.admin ? photoItem('send-photo', 'message', 'Enviar al encargado', 'Por WhatsApp u otra app, para que la publique') : ''}
       ${pending ? photoItem('del-photo-self', 'trash', 'Quitar de este teléfono', '', 'danger') : ''}
     </div>
     ${photoTips}
@@ -1703,10 +1714,12 @@ $('#avatarFile').addEventListener('change', async e => {
   if (!f || !AVT) return;
   let d;
   try { d = await toAvatar(f); } catch (err) { toast(I('alert') + (err && err.message === 'chica' ? ' Esa imagen es muy chica' : ' No se pudo leer esa imagen'), 3500); return; }
-  if (AVT.mode === 'admin') {
-    if (!S.admin) return;
+  // En modo encargado, la foto entra al borrador sin importar desde dónde se cargó, para poder publicarla
+  if (S.admin) {
+    if (!staffById(AVT.pid)) return;
+    LS.del('cvr-avatar-' + AVT.pid);
     mutate(() => { staffById(AVT.pid).avatarData = d; });
-    drawSheet(); toast(I('check') + ' Foto lista · publica para que el equipo la vea');
+    drawSheet(); toast(I('check') + ' Foto lista · toca Publicar para que el equipo la vea', 3500);
   } else {
     LS.set('cvr-avatar-' + AVT.pid, { d, t: Date.now() });
     render(); drawSheet(); toast(I('check') + ' Foto guardada en este teléfono');
