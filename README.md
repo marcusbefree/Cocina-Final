@@ -7,6 +7,7 @@ Horario semanal de la cocina (de jueves a miércoles). Es una sola página (`ind
 - Abre la página, toca tu nombre y el teléfono lo recuerda.
 - **📅 Agregar a mi calendario** te suscribe a `calendario/<tu-id>.ics`. En iPhone se abre Calendario y en Google Calendar se agrega desde el navegador. Cada vez que se publica, tu calendario se actualiza solo.
 - **💬 Avisar al encargado** manda por WhatsApp qué limpiezas terminaste.
+- **Cambiar mi foto** (o toca tu cuadro): eliges una foto, la ves al instante en tu teléfono y con **Enviar al encargado** se la mandas para que la publique.
 
 ## Para el encargado
 
@@ -24,6 +25,7 @@ Si alguien más publicó mientras editabas, la página no sobrescribe sus cambio
 | `index.html` | La app completa |
 | `horario.json` | Datos publicados: equipo, turnos y semanas |
 | `calendario/*.ics` | Calendarios de suscripción, generados al publicar |
+| `avatars/*.jpg` | Fotos del equipo (512 × 512), se suben al publicar desde ⋯ → Equipo |
 | `manifest.webmanifest`, `icon.svg` | Para instalarla en la pantalla de inicio |
 | `fonts/` | Hanken Grotesk y Red Hat Mono (locales, licencia OFL), las mismas de Revisión de Etiquetado DO |
 

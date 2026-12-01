@@ -199,6 +199,20 @@ table.grid{width:100%;min-width:760px;border-collapse:collapse}
 .hrs.over{color:var(--no-local)}
 .mini-av{width:30px;height:30px;border-radius:var(--radio-sm);display:grid;place-items:center;font-weight:700;font-size:var(--t-1);background:color-mix(in srgb,var(--pc) 16%,var(--hoja));border:1px solid color-mix(in srgb,var(--pc) 40%,var(--filete));color:var(--tinta);flex-shrink:0}
 .mini-av .icon{width:16px;height:16px}
+/* Foto de perfil: llena el cuadro; si no hay, quedan las iniciales */
+.avatar,.mini-av{overflow:hidden}
+.avatar img,.mini-av img{width:100%;height:100%;object-fit:cover;display:block}
+.person .avatar{width:56px;height:56px}
+.hello .avatar{width:52px;height:52px}
+.avatar.xl{width:132px;height:132px;font-size:var(--t-7);border-radius:var(--radio)}
+.av-btn{position:relative;flex:none;border-radius:var(--radio-sm)}
+.av-btn .av-edit{position:absolute;right:-6px;bottom:-6px;width:24px;height:24px;border-radius:50%;background:var(--tinta);color:var(--hoja);display:grid;place-items:center;border:2px solid var(--papel)}
+.av-btn .av-edit .icon{width:13px;height:13px;stroke-width:2.2}
+.photo-prev{display:grid;place-items:center;padding:20px 0 8px}
+.tips{margin-top:14px;padding:12px 14px;border-radius:var(--radio-sm);background:var(--cian-50);font-size:var(--t-3)}
+.tips ul{margin:6px 0 0 18px}
+.ed-row .av-pick{width:36px;height:36px;padding:0;border:0;flex-shrink:0}
+.ed-row .av-pick .mini-av{width:36px;height:36px}
 .cell{width:100%;min-height:62px;border-radius:var(--radio-sm);padding:6px 3px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:color-mix(in srgb,var(--c) 13%,var(--hoja));border:1px solid color-mix(in srgb,var(--c) 45%,var(--filete));color:var(--tinta);position:relative;transition:transform .12s,border-color .15s}
 .cell .s{font:600 var(--t-1)/1.2 var(--mono);letter-spacing:.04em;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cell .t{font:500 var(--t-1)/1.2 var(--mono);color:var(--suave);white-space:nowrap;letter-spacing:-.02em}
@@ -280,6 +294,7 @@ table.focus tbody tr.staff:not(.me):hover{opacity:1}
 .okline{color:var(--detectado);font-weight:600;font-size:var(--t-3);margin-top:4px}
 .banner{margin-top:16px;padding:12px 14px;border-radius:var(--radio-sm);background:var(--baja-bg);font-size:var(--t-3);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
 .banner>.icon{color:var(--baja)}
+.banner>span{flex:1;min-width:0}
 
 /* ── Botonera de edición ── */
 .dock{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:60;background:var(--hoja);border:1px solid var(--filete);border-radius:var(--radio);box-shadow:var(--sombra-alta);padding:6px;display:flex;gap:6px;align-items:center;width:max-content;max-width:calc(100% - 20px)}
@@ -453,6 +468,7 @@ a.mi{text-decoration:none;color:inherit}
   <symbol id="i-phone" viewBox="0 0 24 24"><rect x="6.5" y="2.5" width="11" height="19" rx="2.5"/><path d="M11 18.5h2"/></symbol>
   <symbol id="i-edit" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13.5 6.5l4 4"/></symbol>
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-camera" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
   <symbol id="i-broom" viewBox="0 0 24 24"><path d="M14.5 3.5l-4 7"/><path d="M6.5 10.5l8 4.5-2 6c-3.5-.5-7-2.5-9-6z"/><path d="M8 17.5l1.5-2.5M11 19.5l1-2.5"/></symbol>
 </svg>
 
@@ -473,6 +489,7 @@ a.mi{text-decoration:none;color:inherit}
 <div class="sheet" id="sheet" role="dialog" aria-modal="true"></div>
 <div class="toast" id="toast"></div>
 <input type="file" id="importFile" accept="application/json,.json" hidden>
+<input type="file" id="avatarFile" accept="image/*" hidden>
 
 <script>
 'use strict';
@@ -577,11 +594,27 @@ function normalize(d) {
   c.areas.forEach(a => { a.color = safeColor(a.color); a.icon = safeIcon(a.icon); });
   c.cleanTasks.forEach(t => { t.icon = safeIcon(t.icon); });
   d.staff = (Array.isArray(d.staff) ? d.staff : []).filter(okId);
-  d.staff.forEach(s => { s.color = safeColor(s.color); });
+  d.staff.forEach(s => {
+    s.color = safeColor(s.color);
+    // Foto publicada (archivo del repo) o pendiente de publicar (JPEG en base64): solo formas seguras
+    if (s.avatar && !/^avatars\/[\w-]+\.jpg\?v=\d+$/.test(s.avatar)) delete s.avatar;
+    if (s.avatarData && !/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(s.avatarData)) delete s.avatarData;
+  });
   d.weeks = d.weeks && typeof d.weeks === 'object' ? d.weeks : {};
   return d;
 }
 const staffById = id => DATA.staff.find(s => s.id === id);
+/* Foto de una persona: la pendiente del encargado, la vista previa de este teléfono (si es más nueva
+   que la publicada) o la publicada. Sin foto, se muestran sus iniciales. */
+const AV_DATA = /^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/;
+function avSrc(st) {
+  if (st.avatarData) return st.avatarData;
+  const loc = LS.get('cvr-avatar-' + st.id), pubV = st.avatar ? +st.avatar.split('v=')[1] : 0;
+  if (loc && loc.t > pubV && AV_DATA.test(loc.d)) return loc.d;
+  return st.avatar || '';
+}
+const av = (st, cls = 'avatar') => { const src = avSrc(st);
+  return `<span class="${cls}" style="--pc:${st.color}">${src ? `<img src="${esc(src)}" alt="">` : esc(initials(st.name))}</span>`; };
 const shiftById = id => DATA.config.shifts.find(s => s.id === id);
 const areaById = id => DATA.config.areas.find(a => a.id === id) || null;
 
@@ -745,7 +778,7 @@ function viewPick() {
       : i.kind === 'off' ? 'Hoy <b>descansa</b> 😴'
       : i.kind === 'away' ? `Hoy <b>${esc(i.name.toLowerCase())}</b> ${i.emoji}` : 'Hoy sin asignar';
     return `<button class="person" style="--pc:${st.color}" data-act="pick" data-id="${esc(st.id)}">
-      <span class="avatar">${esc(initials(st.name))}</span>
+      ${av(st)}
       <span><span class="nm">${esc(st.name)}</span><span class="td">${txt}</span></span></button>`;
   }).join('');
   return `<section class="pick fade">
@@ -831,7 +864,7 @@ function viewMe() {
   const over = stats.mins > DATA.config.maxHours * 60;
   return `<section class="fade">
     <div class="hello">
-      <span class="avatar" style="--pc:${st.color}">${esc(initials(st.name))}</span>
+      <button class="av-btn" data-act="my-photo" aria-label="Cambiar mi foto" title="Cambiar mi foto">${av(st)}<span class="av-edit">${I('camera')}</span></button>
       <div><h2>Hola, ${esc(st.name)}</h2><div class="sub">Este es tu horario</div></div>
       <button class="pill sp noprint" data-act="switch">Cambiar</button>
     </div>
@@ -850,6 +883,7 @@ function viewMe() {
     <div class="actions noprint">
       <button class="pill" data-act="cal">${I('calendar')} Agregar a mi calendario</button>
       <button class="pill" data-act="share">${I('share')} Compartir mi horario</button>
+      <button class="pill" data-act="my-photo">${I('camera')} Cambiar mi foto</button>
     </div>
   </section>`;
 }
@@ -901,7 +935,7 @@ function viewTeam() {
         : `<span class="s">${i.kind === 'off' ? 'DESC' : '—'}</span>`;
       return `<td class="${d === ti ? 'todaycol' : ''}"><button class="cell ${i.kind}" style="--c:${i.color}" data-act="cell" data-p="${esc(st.id)}" data-d="${d}" aria-label="${esc(st.name)} ${DAYS[d]}: ${esc(i.name)}">${inner}${i.note ? '<span class="nd" title="Tiene nota"></span>' : ''}</button></td>`;
     }).join('');
-    return `<tr class="staff ${st.id === me ? 'me' : ''}"><td class="namecell"><div class="nmw"><span class="mini-av" style="--pc:${st.color}">${esc(initials(st.name))}</span><div>${esc(st.name)}<div class="hrs ${over ? 'over' : ''}">${fmtHrs(s.mins)} h · ${s.off} desc.${s.away ? ` · ${s.away} fuera` : ''}</div></div></div></td>${cells}</tr>`;
+    return `<tr class="staff ${st.id === me ? 'me' : ''}"><td class="namecell"><div class="nmw">${av(st, 'mini-av')}<div>${esc(st.name)}<div class="hrs ${over ? 'over' : ''}">${fmtHrs(s.mins)} h · ${s.off} desc.${s.away ? ` · ${s.away} fuera` : ''}</div></div></div></td>${cells}</tr>`;
   }).join('');
   const cov = `<tr class="cov"><td class="namecell">Cobertura</td>${DAYS_S.map((_, d) => {
     const w = DATA.staff.map(st => info(getE(st.id, d))).filter(i => i.kind === 'work');
@@ -972,7 +1006,7 @@ function viewCleanTeam() {
       const t = DATA.config.cleanTasks.find(x => x.id === tid);
       return t ? `<span class="tchip ${done.includes(tid) ? 'done' : ''}">${t.icon} ${esc(t.name)}</span>` : '';
     }).join('');
-    return `<div class="crow ${st.id === me ? 'me' : ''}"><div class="who"><span class="mini-av" style="--pc:${st.color}">${esc(initials(st.name))}</span>${esc(st.name)}</div>
+    return `<div class="crow ${st.id === me ? 'me' : ''}"><div class="who">${av(st, 'mini-av')}${esc(st.name)}</div>
       <div class="tasks">${chips || '<span class="muted" style="font-size:var(--t-3)">Sin limpiezas</span>'}${c.note ? `<span class="muted" style="font-size:var(--t-2)">${I('note')} ${esc(c.note)}</span>` : ''}</div>
       ${S.admin ? `<button class="pill noprint" data-act="clean" data-p="${esc(st.id)}">${I('edit')} Asignar</button>` : ''}</div>`;
   }).join('');
@@ -1148,13 +1182,14 @@ function sheetMenu() {
 /* — Equipo — */
 function sheetStaff() {
   const rows = DATA.staff.map((s, i) => `<div class="ed-row">
+      <button class="av-pick" data-act="photo-admin" data-p="${esc(s.id)}" title="Foto de ${esc(s.name)}" aria-label="Foto de ${esc(s.name)}">${av(s, 'mini-av')}</button>
       <input type="color" value="${s.color}" data-change="st-color" data-id="${esc(s.id)}">
       <input class="input sm" value="${esc(s.name)}" data-change="st-name" data-id="${esc(s.id)}">
       <button class="sbtn" data-act="st-move" data-id="${esc(s.id)}" data-v="-1" ${i === 0 ? 'disabled' : ''} aria-label="Subir">${I('up')}</button>
       <button class="sbtn" data-act="st-move" data-id="${esc(s.id)}" data-v="1" ${i === DATA.staff.length - 1 ? 'disabled' : ''} aria-label="Bajar">${I('down')}</button>
       ${S.confirmDel === s.id ? `<button class="sbtn confirm" data-act="st-del" data-id="${esc(s.id)}">¿Quitar?</button>` : `<button class="sbtn danger" data-act="st-del" data-id="${esc(s.id)}" aria-label="Quitar">${I('x')}</button>`}
     </div>`).join('');
-  return `<h3>Equipo</h3><div class="sub">Cambiar el nombre no cambia su link personal.</div>
+  return `<h3>Equipo</h3><div class="sub">Toca la foto de alguien para cargarla. Cambiar el nombre no cambia su link personal.</div>
     <div style="margin-top:12px">${rows}</div>
     <div class="lab">Agregar persona</div>
     <div style="display:flex;gap:8px"><input class="input" id="newStaff" placeholder="Nombre" autocomplete="off"><button class="btn primary" style="flex:0 0 auto;padding:0 18px" data-act="st-add">Agregar</button></div>
@@ -1193,12 +1228,12 @@ function sheetSettings() {
 /* — Links — */
 function sheetLinks() {
   const base = location.origin + location.pathname;
-  const row = (name, url, color) => `<div class="linkrow">${color ? `<span class="mini-av" style="--pc:${color}">${esc(initials(name))}</span>` : `<span class="mini-av" style="--pc:var(--tenue)">${I('users')}</span>`}
+  const row = (name, url, st) => `<div class="linkrow">${st ? av(st, 'mini-av') : `<span class="mini-av" style="--pc:var(--tenue)">${I('users')}</span>`}
     <div style="flex:1;min-width:0"><b>${esc(name)}</b><div class="u">${esc(url)}</div></div>
     <button class="sbtn" data-act="copy" data-v="${esc(url)}" title="Copiar" aria-label="Copiar link">${I('copy')}</button>
     <a class="sbtn" style="display:grid;place-items:center;text-decoration:none" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(`Hola ${name}, este es tu horario de cocina 🍳 ${url}`)}" title="WhatsApp" aria-label="Enviar por WhatsApp">${I('message')}</a></div>`;
   return `<h3>Links para compartir</h3><div class="sub">Cada link abre directo el horario de esa persona, resaltado, y muestra al resto del equipo.</div>
-    <div style="margin-top:10px">${DATA.staff.map(s => row(s.name, personLink(s.id), s.color)).join('')}${row('Todo el equipo', base + '?v=equipo')}</div>
+    <div style="margin-top:10px">${DATA.staff.map(s => row(s.name, personLink(s.id), s)).join('')}${row('Todo el equipo', base + '?v=equipo')}</div>
     ${location.protocol === 'file:' ? '<p class="help" style="margin-top:10px">Abriste el archivo local. Los links funcionarán cuando abras la página publicada en GitHub Pages.</p>' : ''}
     <div class="row-btns"><button class="btn" data-act="close">Listo</button></div>`;
 }
@@ -1376,13 +1411,20 @@ async function publish() {
     }
     const commit = await gh(g, 'GET', `/git/commits/${head}`);
     const out = clone(DATA); out.updated = new Date().toISOString();
+    // Fotos nuevas: se suben como archivos JPEG en el mismo commit y horario.json guarda solo la ruta
+    const photos = [], dirP = g.path.includes('/') ? g.path.replace(/[^/]*$/, '') : '';
+    for (const st of out.staff) if (st.avatarData) {
+      const b = await gh(g, 'POST', '/git/blobs', { content: st.avatarData.split(',')[1], encoding: 'base64' });
+      photos.push({ path: `${dirP}avatars/${st.id}.jpg`, mode: '100644', type: 'blob', sha: b.sha });
+      st.avatar = `avatars/${st.id}.jpg?v=${Date.now()}`; delete st.avatarData;
+    }
     const dir = g.path.includes('/') ? g.path.replace(/[^/]*$/, '') : '';
     const weeks = feedWeeks();
     const files = [{ path: g.path, content: JSON.stringify(out, null, 1) + '\n' }];
     out.staff.forEach(st => files.push({ path: dir + calPath(st.id), content: buildICS(st.id, weeks).text }));
     // A quien salió del equipo se le deja el calendario vacío para que sus turnos viejos desaparezcan
     (JSON.parse(PUB_STR).staff || []).filter(s => !staffById(s.id)).forEach(s => files.push({ path: dir + calPath(s.id), content: buildICS(s.id, []).text }));
-    const tree = await gh(g, 'POST', '/git/trees', { base_tree: commit.tree.sha, tree: files.map(f => ({ path: f.path, mode: '100644', type: 'blob', content: f.content })) });
+    const tree = await gh(g, 'POST', '/git/trees', { base_tree: commit.tree.sha, tree: [...files.map(f => ({ path: f.path, mode: '100644', type: 'blob', content: f.content })), ...photos] });
     const nc = await gh(g, 'POST', '/git/commits', { message: `Horario actualizado (${weekLabel(S.week)})`, tree: tree.sha, parents: [head] });
     await gh(g, 'PATCH', `/git/refs/heads/${enc(g.branch)}`, { sha: nc.sha });
     DATA = out; PUB_STR = JSON.stringify(out); PUB_UPDATED = out.updated;
@@ -1583,7 +1625,22 @@ const ACT = {
   },
   publish,
   export() { download(`horario-cocina-${iso(new Date())}.json`, JSON.stringify(DATA, null, 1), 'application/json'); closeSheet(); },
-  import() { $('#importFile').click(); }
+  import() { $('#importFile').click(); },
+  'my-photo'() { openSheet(sheetMyPhoto); },
+  'photo-admin'(el) { AVT = { pid: el.dataset.p, mode: 'admin' }; openSheet(sheetPhotoAdmin); },
+  'pick-photo'(el) { AVT = { pid: el.dataset.p, mode: el.dataset.m }; $('#avatarFile').click(); },
+  'del-photo-self'() { LS.del('cvr-avatar-' + S.person); render(); drawSheet(); toast('Foto quitada de este teléfono'); },
+  'del-photo'() { mutate(() => { const st = staffById(AVT.pid); delete st.avatar; delete st.avatarData; }); drawSheet(); toast('Foto quitada · publica para que aplique'); },
+  'staff-back'() { S.confirmDel = null; openSheet(sheetStaff); },
+  async 'send-photo'() {
+    const st = staffById(S.person), loc = LS.get('cvr-avatar-' + S.person);
+    if (!st || !loc) return;
+    const blob = await (await fetch(loc.d)).blob();
+    const file = new File([blob], `foto-${st.id}.jpg`, { type: 'image/jpeg' });
+    const text = `Mi foto para el horario de cocina (${st.name})`;
+    if (navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file], text }); } catch (e) {} }
+    else { download(file.name, blob, 'image/jpeg'); toast(I('download') + ' Foto descargada: mándasela al encargado por WhatsApp'); }
+  }
 };
 
 function sheetBrush() {
@@ -1591,6 +1648,70 @@ function sheetBrush() {
     ${customEditor('brush')}
     <div class="row-btns"><button class="btn primary" data-act="close">Listo, a pintar</button></div>`;
 }
+
+/* — Fotos de perfil — */
+let AVT = null;
+/* Recorta al centro (un poco hacia arriba, donde suele estar la cara) y reduce a 512 × 512 JPEG */
+async function toAvatar(file) {
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = url; });
+    const w = img.naturalWidth, h = img.naturalHeight, side = Math.min(w, h);
+    if (side < 96) throw new Error('chica');
+    const N = Math.min(512, side), c = document.createElement('canvas');
+    c.width = c.height = N;
+    const ctx = c.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(img, (w - side) / 2, (h - side) * 0.3, side, side, 0, 0, N, N);
+    return c.toDataURL('image/jpeg', 0.85);
+  } finally { URL.revokeObjectURL(url); }
+}
+const photoTips = `<div class="tips"><b>Para que se vea bien</b><ul>
+  <li>Cara de frente y centrada, de los hombros hacia arriba.</li>
+  <li>Buena luz, de preferencia natural; sin contraluz.</li>
+  <li>Fondo liso. Vertical o cuadrada; la app la recorta y la ajusta sola.</li></ul></div>`;
+const photoItem = (act, ic, t, sub, cls = '', extra = '') => `<button class="mi ${cls}" data-act="${act}" ${extra}><span class="ic">${I(ic)}</span><span>${t}${sub ? `<small>${sub}</small>` : ''}</span></button>`;
+function sheetMyPhoto() {
+  const st = staffById(S.person); if (!st) return '';
+  const loc = LS.get('cvr-avatar-' + st.id), pubV = st.avatar ? +st.avatar.split('v=')[1] : 0;
+  const pending = loc && loc.t > pubV;
+  return `<h3>Tu foto</h3><div class="sub">Se ve en tu horario y en el del equipo.</div>
+    <div class="photo-prev">${av(st, 'avatar xl')}</div>
+    ${pending ? '<div class="banner">' + I('info') + '<span>Por ahora solo se ve en este teléfono. Mándasela al encargado para que todo el equipo la vea.</span></div>' : ''}
+    <div class="menu-list">
+      ${photoItem('pick-photo', 'camera', pending || st.avatar ? 'Elegir otra foto' : 'Elegir o tomar foto', 'De tu galería o con la cámara', '', `data-p="${esc(st.id)}" data-m="self"`)}
+      ${pending ? photoItem('send-photo', 'message', 'Enviar al encargado', 'Por WhatsApp u otra app, para que la publique') : ''}
+      ${pending ? photoItem('del-photo-self', 'trash', 'Quitar de este teléfono', '', 'danger') : ''}
+    </div>
+    ${photoTips}
+    <div class="row-btns"><button class="btn primary" data-act="close">Listo</button></div>`;
+}
+function sheetPhotoAdmin() {
+  const st = staffById(AVT && AVT.pid); if (!st) return '';
+  const has = st.avatar || st.avatarData;
+  return `<h3>Foto de ${esc(st.name)}</h3><div class="sub">${st.avatarData ? 'Nueva, falta publicar.' : has ? 'Publicada.' : 'Sin foto: se muestran sus iniciales.'}</div>
+    <div class="photo-prev">${av(st, 'avatar xl')}</div>
+    <div class="menu-list">
+      ${photoItem('pick-photo', 'camera', has ? 'Cambiar foto' : 'Cargar foto', 'La que te mandó por WhatsApp, o tómala ahí mismo', '', `data-p="${esc(st.id)}" data-m="admin"`)}
+      ${has ? photoItem('del-photo', 'trash', 'Quitar foto', 'Vuelven a verse sus iniciales', 'danger') : ''}
+    </div>
+    ${photoTips}
+    <div class="row-btns"><button class="btn" data-act="staff-back">${I('left')} Equipo</button><button class="btn primary" data-act="close">Listo</button></div>`;
+}
+$('#avatarFile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !AVT) return;
+  let d;
+  try { d = await toAvatar(f); } catch (err) { toast(I('alert') + (err && err.message === 'chica' ? ' Esa imagen es muy chica' : ' No se pudo leer esa imagen'), 3500); return; }
+  if (AVT.mode === 'admin') {
+    if (!S.admin) return;
+    mutate(() => { staffById(AVT.pid).avatarData = d; });
+    drawSheet(); toast(I('check') + ' Foto lista · publica para que el equipo la vea');
+  } else {
+    LS.set('cvr-avatar-' + AVT.pid, { d, t: Date.now() });
+    render(); drawSheet(); toast(I('check') + ' Foto guardada en este teléfono');
+  }
+});
 
 const CHANGE = {
   daynote(el) { mutate(() => { const w = weekObj(S.week, true); w.notes[S.day] = el.value.trim(); }); toast(I('megaphone') + ' Aviso guardado'); },
