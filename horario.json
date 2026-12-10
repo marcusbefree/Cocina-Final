@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-10T00:21:45.042Z",
+ "updated": "2026-12-10T01:15:16.980Z",
  "config": {
   "shifts": [
    {
@@ -1322,6 +1322,144 @@
       "repisas",
       "loza",
       "fogones"
+     ],
+     "note": ""
+    }
+   },
+   "notes": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "2026-12-17": {
+   "days": {
+    "gisselle": [
+     {
+      "s": "D"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     null,
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "dish"
+     },
+     {
+      "s": "D"
+     }
+    ],
+    "alexis": [
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00"
+     },
+     null,
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "dish"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     }
+    ],
+    "marcos": [
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "V"
+     },
+     {
+      "s": "V"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     }
+    ],
+    "cubre": [
+     null,
+     null,
+     null,
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     null,
+     null,
+     null
+    ]
+   },
+   "clean": {
+    "marcos": {
+     "tasks": [
+      "freidora",
+      "lineafria"
+     ],
+     "note": ""
+    },
+    "alexis": {
+     "tasks": [
+      "filtros",
+      "campana"
+     ],
+     "note": ""
+    },
+    "gisselle": {
+     "tasks": [
+      "refri",
+      "repisas",
+      "loza"
      ],
      "note": ""
     }
