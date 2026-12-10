@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-05T21:05:47.879Z",
+ "updated": "2026-12-10T00:21:45.042Z",
  "config": {
   "shifts": [
    {
@@ -1185,6 +1185,143 @@
       "lineafria",
       "loza",
       "repisas"
+     ],
+     "note": ""
+    }
+   },
+   "notes": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "2026-12-10": {
+   "days": {
+    "marcos": [
+     {
+      "s": "D"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "dish"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     }
+    ],
+    "gisselle": [
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "dish"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "D"
+     }
+    ],
+    "alexis": [
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "cold"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "dish"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     }
+    ]
+   },
+   "clean": {
+    "marcos": {
+     "tasks": [
+      "campana",
+      "filtros"
+     ],
+     "note": ""
+    },
+    "gisselle": {
+     "tasks": [
+      "refri",
+      "lineafria"
+     ],
+     "note": ""
+    },
+    "alexis": {
+     "tasks": [
+      "repisas",
+      "loza",
+      "fogones"
      ],
      "note": ""
     }
