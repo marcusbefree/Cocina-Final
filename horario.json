@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-31T03:23:35.392Z",
+ "updated": "2026-12-31T03:25:39.959Z",
  "config": {
   "shifts": [
    {
@@ -1656,13 +1656,10 @@
       "a": "hot"
      },
      {
-      "s": "C",
-      "start": "09:00",
-      "end": "16:00",
-      "a": "cold"
+      "s": "D"
      },
      {
-      "s": "D"
+      "s": "I"
      }
     ],
     "alexis": [
@@ -1694,11 +1691,11 @@
      null,
      null,
      null,
-     null,
      {
       "s": "I",
       "a": "cold"
-     }
+     },
+     null
     ]
    },
    "clean": {
