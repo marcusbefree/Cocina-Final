@@ -1,6 +1,6 @@
 {
  "version": 2,
- "updated": "2026-12-25T22:38:03.810Z",
+ "updated": "2026-12-31T01:33:49.604Z",
  "config": {
   "shifts": [
    {
@@ -1586,6 +1586,123 @@
     "marcos": {
      "tasks": [
       "plancha",
+      "freidora"
+     ],
+     "note": ""
+    }
+   },
+   "notes": [
+    "",
+    "",
+    "",
+    "",
+    "",
+    "",
+    ""
+   ]
+  },
+  "2026-12-31": {
+   "days": {
+    "marcos": [
+     {
+      "s": "I",
+      "a": "cold"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     }
+    ],
+    "gisselle": [
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "D"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "I"
+     },
+     {
+      "s": "M",
+      "a": "hot"
+     },
+     {
+      "s": "C",
+      "start": "09:00",
+      "end": "16:00",
+      "a": "cold"
+     },
+     {
+      "s": "D"
+     }
+    ],
+    "alexis": [
+     {
+      "s": "P"
+     },
+     null,
+     null,
+     null,
+     null,
+     null,
+     null
+    ],
+    "cubre": [
+     null,
+     null,
+     null,
+     null,
+     null,
+     null,
+     {
+      "s": "I",
+      "a": "cold"
+     }
+    ]
+   },
+   "clean": {
+    "marcos": {
+     "tasks": [
+      "campana",
+      "filtros",
+      "refri"
+     ],
+     "note": ""
+    },
+    "gisselle": {
+     "tasks": [
+      "lineafria",
+      "loza",
+      "repisas",
       "freidora"
      ],
      "note": ""
